@@ -355,28 +355,11 @@ function parseFlexibleDate(str) {
   return isNaN(parsed) ? null : parsed;
 }
 
-function countRecentSales(allRows, dias) {
-  const cutoff = new Date();
-  cutoff.setDate(cutoff.getDate() - dias);
-  return allRows.filter((r) => {
-    const estadoLower = r.estado.toLowerCase();
-    const esVendido = estadoLower.includes("vendido") || estadoLower.includes("arrendado");
-    if (!esVendido) return false;
-    const fecha = parseFlexibleDate(r.fechaVenta);
-    return fecha && fecha >= cutoff;
-  }).length;
-}
-
-function renderSalesBanner(allRows) {
-  const count = countRecentSales(allRows, 90);
-  const el = document.getElementById("sales-banner");
-  if (!el) return;
-  if (count > 0) {
-    el.hidden = false;
-    el.textContent = `🏠 ${count} inmueble${count === 1 ? "" : "s"} vendido${count === 1 ? "" : "s"} en los últimos 3 meses`;
-  } else {
-    el.hidden = true;
-  }
+/** Solo se publica lo que está exactamente en "Disponible" (o sin estado).
+ *  Ojo: "No disponible" también contiene la palabra, por eso no se usa includes(). */
+function estadoEsDisponible(estado) {
+  const e = String(estado || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  return e === "" || e === "disponible";
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -1572,13 +1555,11 @@ async function loadAndRender() {
     const values = await fetchSheetData();
     if (!values) return;
     const allRows = rowsToPublicListings(values);
-    // Solo se listan inmuebles disponibles (Vendido/Arrendado no se muestran
-    // como tarjetas, pero sí cuentan para el banner de ventas recientes)
-    allListings = allRows.filter((r) => !r.estado || r.estado.toLowerCase().includes("disponible"));
+    // Solo se listan inmuebles en estado "Disponible"
+    allListings = allRows.filter((r) => estadoEsDisponible(r.estado));
     todosLosInmuebles = allRows;
 
     document.getElementById("loading-state").hidden = true;
-    renderSalesBanner(allRows);
     populateFilters(allListings);
 
     if (!filtersInitialized) {

@@ -114,7 +114,7 @@ async function cargarInmuebles() {
         parq: cel(r, c.parq), estado: cel(r, c.estado), credito: /^s[ií]$/i.test(cel(r, c.credito)), foto,
       };
     })
-    .filter((l) => !l.estado || /disponible/i.test(l.estado));
+    .filter((l) => { const e = String(l.estado || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); return e === "" || e === "disponible"; }); // "No disponible" no se publica
 }
 
 function tarjeta(l) {

@@ -186,7 +186,7 @@ function activarGaleria(lista) {
   try {
     const inm = buscarInmueble(await leerHoja(), id);
     // Solo inmuebles disponibles y que no sean de colegas (esos tienen la ficha de su propio CRM).
-    if (!inm || (inm.estado && !/disponible/i.test(inm.estado)) || /colega/i.test(inm.captacion)) { noDisponible(); return; }
+    if (!inm || (String(inm.estado || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim() !== "" && String(inm.estado || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim() !== "disponible") || /colega/i.test(inm.captacion)) { noDisponible(); return; }
     pintar(inm);
   } catch (e) {
     document.getElementById("ficha").innerHTML = '<div class="estado"><h1>No se pudo cargar la ficha</h1><p>Intenta de nuevo en un momento.</p></div>';

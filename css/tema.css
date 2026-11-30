@@ -72,7 +72,6 @@ a { color: inherit; }
 .pill-select.pill-active, .pill-toggle.pill-active { background: var(--tint); border-color: var(--forest); color: var(--forest-dark); }
 .pill-popover { border-radius: var(--radio); box-shadow: 0 14px 34px rgba(35, 43, 34, 0.16); }
 .filters-count { font-weight: 600; color: var(--forest-dark); }
-.sales-banner { background: var(--tint); color: var(--forest-dark); }
 
 /* ── Tarjetas del catálogo ──────────────────────────────────── */
 .gallery { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 28px; }
