@@ -1300,6 +1300,7 @@ function populateFilters(listings) {
   fillSelect("f-ciudad", ciudades, "Todas las ciudades");
   document.getElementById("f-ciudad").hidden = ciudades.length < 2;
   fillSelect("f-parqueadero", [...new Set(listings.map((l) => l.parqueadero).filter(Boolean))].sort(), "Cualquier parqueadero");
+  if (window.filtrosUI) window.filtrosUI.sync();
 }
 
 function matchesPriceRange(listing) {
@@ -1442,52 +1443,9 @@ function syncControlsFromState() {
   updatePillStates();
 }
 
-// Resalta cada "pill" cuando tiene un filtro aplicado, y actualiza el
-// texto de los pills de Precio/Piso para reflejar el rango elegido.
+// Redibuja la interfaz de filtros (contadores, opciones marcadas y chips activos).
 function updatePillStates() {
-  ["f-tipo", "f-ciudad", "f-parqueadero", "f-credito", "f-servicio", "f-hab"].forEach((id) => {
-    const el = document.getElementById(id);
-    el.classList.toggle("pill-active", el.value !== "");
-  });
-
-  const precioActive = filterState.precioMin != null || filterState.precioMax != null;
-  const pillPrecio = document.getElementById("pill-precio");
-  pillPrecio.classList.toggle("pill-active", precioActive);
-  pillPrecio.textContent = precioActive
-    ? `$${filterState.precioMin ?? "0"}M–${filterState.precioMax ?? "∞"}M ▾`
-    : "Precio ▾";
-
-  const pisoActive = filterState.pisoMin != null || filterState.pisoMax != null;
-  const pillPiso = document.getElementById("pill-piso");
-  pillPiso.classList.toggle("pill-active", pisoActive);
-  pillPiso.textContent = pisoActive
-    ? `Piso ${filterState.pisoMin ?? "0"}–${filterState.pisoMax ?? "∞"} ▾`
-    : "Piso ▾";
-}
-
-// Solo un popover abierto a la vez; se cierra al elegir "Listo", al tocar
-// fuera, o al abrir el otro.
-// Los popovers usan position:fixed (no absolute) porque la fila de pills
-// tiene scroll horizontal, y eso recorta cualquier hijo posicionado de
-// forma relativa a ella. Con fixed, se calcula la posición en cada apertura
-// y no queda atrapado por el scroll del contenedor.
-function closeAllPopovers() {
-  document.querySelectorAll(".pill-popover").forEach((p) => { p.hidden = true; });
-  document.querySelectorAll(".pill-toggle").forEach((b) => b.setAttribute("aria-expanded", "false"));
-}
-
-function togglePopover(pillId, popoverId) {
-  const popover = document.getElementById(popoverId);
-  const pillBtn = document.getElementById(pillId);
-  const wasHidden = popover.hidden;
-  closeAllPopovers();
-  if (!wasHidden) return; // ya estaba abierto: closeAllPopovers ya lo cerró
-
-  const rect = pillBtn.getBoundingClientRect();
-  popover.style.top = `${rect.bottom + 8}px`;
-  popover.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - 240))}px`;
-  popover.hidden = false;
-  pillBtn.setAttribute("aria-expanded", "true");
+  if (window.filtrosUI) window.filtrosUI.sync();
 }
 
 function onFilterChange() {
@@ -1511,16 +1469,6 @@ function wireFilters() {
   document.getElementById("f-piso-min").addEventListener("input", (e) => { filterState.pisoMin = e.target.value === "" ? null : Number(e.target.value); onFilterChange(); });
   document.getElementById("f-piso-max").addEventListener("input", (e) => { filterState.pisoMax = e.target.value === "" ? null : Number(e.target.value); onFilterChange(); });
 
-  document.getElementById("pill-precio").addEventListener("click", () => togglePopover("pill-precio", "popover-precio"));
-  document.getElementById("pill-piso").addEventListener("click", () => togglePopover("pill-piso", "popover-piso"));
-  document.querySelectorAll(".popover-done").forEach((btn) => btn.addEventListener("click", closeAllPopovers));
-
-  // Cerrar el popover abierto si se toca fuera de él. (Nota: no lo cerramos
-  // al hacer scroll/resize — en mobile, abrir el teclado dispara un evento
-  // de resize y eso cerraba el popover justo al tocar un campo para escribir.)
-  document.addEventListener("click", (e) => {
-    if (!e.target.closest(".pill-popover-wrap")) closeAllPopovers();
-  });
 
   document.getElementById("btn-reset").addEventListener("click", () => {
     filterState = { search: "", tipo: "", ciudad: "", parqueadero: "", credito: "", servicio: "", precioMin: null, precioMax: null, pisoMin: null, pisoMax: null, habMin: null, sort: "random" };

@@ -23,6 +23,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=10">
 <link rel="stylesheet" href="css/tema.css?v=3">
+<link rel="stylesheet" href="css/filtros.css?v=2">
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -41,73 +42,95 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </header>
 
 
-<div class="filters" id="filters">
-  <div class="pills-row" id="pills-row">
-    <div class="pill-search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input type="text" id="f-search" placeholder="Buscar..." aria-label="Buscar por tipo, barrio o parqueadero">
+<div class="catalogo">
+<aside class="filters" id="filters" aria-label="Filtros del catálogo">
+  <div class="fl-top">
+    <b class="fl-titulo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 9v6l-4 2v-8z"/></svg> FILTROS</b>
+    <button id="btn-reset" type="button" class="fl-limpiar">Limpiar</button>
+    <button type="button" class="fl-cerrar" id="fl-cerrar" aria-label="Cerrar filtros">✕</button>
+  </div>
+
+  <div class="fl-scroll">
+    <label class="fl-buscar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="f-search" placeholder="Buscar barrio, tipo…" aria-label="Buscar por tipo, barrio o parqueadero">
+    </label>
+
+    <div class="fl-seg" id="fl-servicio" role="group" aria-label="Venta o arriendo">
+      <button type="button" data-v="">Todos</button>
+      <button type="button" data-v="venta">Venta</button>
+      <button type="button" data-v="arriendo">Arriendo</button>
     </div>
-    <select id="f-tipo" class="pill pill-select" aria-label="Tipo de inmueble"><option value="">Tipo</option></select>
-    <select id="f-ciudad" class="pill pill-select" aria-label="Ciudad" hidden><option value="">Ciudad</option></select>
-    <select id="f-parqueadero" class="pill pill-select" aria-label="Parqueadero"><option value="">Parqueadero</option></select>
-    <select id="f-credito" class="pill pill-select" aria-label="Aplica crédito">
+
+    <section class="fl-sec open" data-sel="f-tipo"><button type="button" class="fl-head" aria-expanded="true"><span class="fl-t">Tipo</span><span class="fl-n">0</span><span class="fl-mas" aria-hidden="true"></span></button><div class="fl-body"><div class="fl-opts" role="radiogroup" aria-label="Tipo de inmueble"></div></div></section>
+    <section class="fl-sec" data-sel="f-ciudad"><button type="button" class="fl-head" aria-expanded="false"><span class="fl-t">Ciudad</span><span class="fl-n">0</span><span class="fl-mas" aria-hidden="true"></span></button><div class="fl-body"><div class="fl-opts" role="radiogroup" aria-label="Ciudad"></div></div></section>
+
+    <section class="fl-sec" data-rango="precio"><button type="button" class="fl-head" aria-expanded="false"><span class="fl-t">Precio</span><span class="fl-n">0</span><span class="fl-mas" aria-hidden="true"></span></button><div class="fl-body">
+      <span class="fl-sub">En millones de pesos</span>
+      <div class="fl-rango">
+        <input type="number" id="f-precio-min" placeholder="Desde" min="0" inputmode="numeric" aria-label="Precio desde, en millones">
+        <span>–</span>
+        <input type="number" id="f-precio-max" placeholder="Hasta" min="0" inputmode="numeric" aria-label="Precio hasta, en millones">
+      </div></div></section>
+
+    <section class="fl-sec" data-sel="f-hab"><button type="button" class="fl-head" aria-expanded="false"><span class="fl-t">Habitaciones</span><span class="fl-n">0</span><span class="fl-mas" aria-hidden="true"></span></button><div class="fl-body"><div class="fl-opts" role="radiogroup" aria-label="Habitaciones"></div></div></section>
+    <section class="fl-sec" data-sel="f-credito"><button type="button" class="fl-head" aria-expanded="false"><span class="fl-t">Crédito</span><span class="fl-n">0</span><span class="fl-mas" aria-hidden="true"></span></button><div class="fl-body"><div class="fl-opts" role="radiogroup" aria-label="Aplica crédito"></div></div></section>
+    <section class="fl-sec" data-sel="f-parqueadero"><button type="button" class="fl-head" aria-expanded="false"><span class="fl-t">Parqueadero</span><span class="fl-n">0</span><span class="fl-mas" aria-hidden="true"></span></button><div class="fl-body"><div class="fl-opts" role="radiogroup" aria-label="Parqueadero"></div></div></section>
+
+    <section class="fl-sec" data-rango="piso"><button type="button" class="fl-head" aria-expanded="false"><span class="fl-t">Piso</span><span class="fl-n">0</span><span class="fl-mas" aria-hidden="true"></span></button><div class="fl-body">
+      <div class="fl-rango">
+        <input type="number" id="f-piso-min" placeholder="Desde" min="0" inputmode="numeric" aria-label="Piso desde">
+        <span>–</span>
+        <input type="number" id="f-piso-max" placeholder="Hasta" min="0" inputmode="numeric" aria-label="Piso hasta">
+      </div></div></section>
+
+    <button id="btn-copy" type="button" class="fl-copiar">Copiar enlace de esta búsqueda</button>
+  </div>
+
+  <div class="fl-pie"><button type="button" class="fl-aplicar" id="fl-aplicar">Ver inmuebles</button></div>
+
+  <!-- Los selects originales siguen siendo la fuente de verdad (app.js los lee); la interfaz de arriba los maneja. -->
+  <div class="fl-src" aria-hidden="true">
+    <select id="f-tipo"><option value="">Tipo</option></select>
+    <select id="f-ciudad" hidden><option value="">Ciudad</option></select>
+    <select id="f-parqueadero"><option value="">Parqueadero</option></select>
+    <select id="f-credito">
       <option value="">Crédito</option>
       <option value="si">Aplica crédito</option>
       <option value="no">Solo al contado</option>
       <option value="revisar">Por revisar</option>
     </select>
-    <select id="f-hab" class="pill pill-select" aria-label="Habitaciones">
+    <select id="f-hab">
       <option value="">Habitaciones</option>
       <option value="1">1 o más</option>
       <option value="2">2 o más</option>
       <option value="3">3 o más</option>
       <option value="4">4 o más</option>
     </select>
-    <select id="f-servicio" class="pill pill-select" aria-label="Venta o arriendo">
+    <select id="f-servicio">
       <option value="">Venta/Arriendo</option>
       <option value="venta">Solo venta</option>
       <option value="arriendo">Solo arriendo</option>
     </select>
-
-    <div class="pill-popover-wrap">
-      <button type="button" class="pill pill-toggle" id="pill-precio" aria-haspopup="true" aria-expanded="false">Precio ▾</button>
-      <div class="pill-popover" id="popover-precio" hidden>
-        <span class="filter-group-label">Precio (millones)</span>
-        <div class="popover-row">
-          <input type="number" id="f-precio-min" placeholder="Desde" min="0" inputmode="numeric" aria-label="Precio desde, en millones">
-          <span class="filter-sep">–</span>
-          <input type="number" id="f-precio-max" placeholder="Hasta" min="0" inputmode="numeric" aria-label="Precio hasta, en millones">
-        </div>
-        <button type="button" class="popover-done">Listo</button>
-      </div>
-    </div>
-
-    <div class="pill-popover-wrap">
-      <button type="button" class="pill pill-toggle" id="pill-piso" aria-haspopup="true" aria-expanded="false">Piso ▾</button>
-      <div class="pill-popover" id="popover-piso" hidden>
-        <span class="filter-group-label">Piso</span>
-        <div class="popover-row">
-          <input type="number" id="f-piso-min" placeholder="Desde" min="0" inputmode="numeric" aria-label="Piso desde">
-          <span class="filter-sep">–</span>
-          <input type="number" id="f-piso-max" placeholder="Hasta" min="0" inputmode="numeric" aria-label="Piso hasta">
-        </div>
-        <button type="button" class="popover-done">Listo</button>
-      </div>
-    </div>
-
-    <select id="f-sort" class="pill pill-select" aria-label="Ordenar por">
-      <option value="random">Aleatorio</option>
-      <option value="precio_asc">Precio ↑</option>
-      <option value="precio_desc">Precio ↓</option>
-    </select>
-
-    <button id="btn-reset" type="button" class="pill pill-outline">Resetear</button>
-    <button id="btn-copy" type="button" class="pill pill-outline">Copiar enlace</button>
   </div>
-  <div class="filters-meta">
+</aside>
+<div class="filtros-shade" id="filtros-shade" hidden></div>
+
+<div class="catalogo-main">
+  <div class="resultados-bar">
+    <label class="rb-buscar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="m-search" placeholder="Buscar…" aria-label="Buscar por tipo, barrio o parqueadero">
+    </label>
+    <button type="button" class="rb-filtros" id="btn-filtros" aria-controls="filters">⚙ Filtros<span class="rb-n" id="btn-filtros-n" hidden>0</span></button>
     <span class="filters-count" id="filters-count"></span>
+    <select id="f-sort" class="rb-sort" aria-label="Ordenar por">
+      <option value="random">Ordenar: Aleatorio</option>
+      <option value="precio_asc">Ordenar: Precio ↑</option>
+      <option value="precio_desc">Ordenar: Precio ↓</option>
+    </select>
   </div>
-</div>
+  <div class="chips-activos" id="chips-activos"></div>
 
 <main class="gallery-wrap">
   <div id="gallery" class="gallery"></div>
@@ -116,6 +139,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </p>
   <p class="loading-state" id="loading-state">Cargando inventario…</p>
 </main>
+</div>
+</div>
 
 <footer class="foot">
   <span id="last-updated"></span>
@@ -137,6 +162,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script src="js/config.js?v=7"></script>
 <script src="js/nav.js?v=5"></script>
 <script src="js/lead-api.js?v=1"></script>
-<script src="js/app.js?v=16"></script>
+<script src="js/filtros-ui.js?v=1"></script>
+<script src="js/app.js?v=17"></script>
 </body>
 </html>
