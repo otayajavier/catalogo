@@ -1336,7 +1336,11 @@ function applyFilters(listings) {
     if (filterState.servicio === "arriendo" && !isArriendo(l.servicio)) return false;
     if (!matchesPriceRange(l)) return false;
     if (!matchesPisoRange(l)) return false;
-    if (filterState.habMin != null && (l.habitaciones || 0) < filterState.habMin) return false;
+    // Habitaciones: 1, 2 y 3 son exactas; el valor 4 significa "Más de 3".
+    if (filterState.habMin != null) {
+      const h = l.habitaciones || 0;
+      if (filterState.habMin >= 4 ? h < 4 : h !== filterState.habMin) return false;
+    }
     return true;
   });
 }
