@@ -11,7 +11,7 @@ function escapeAttr(str) { return escapeHtml(str); }
 
 async function fetchSolicitudes() {
   // Pestaña real: "Requerimientos" (no "Solicitudes")
-  const url = `https://sheets.googleapis.com/v4/spreadsheets/${CONFIG.SPREADSHEET_ID}/values/Requerimientos!A1:J300?key=${CONFIG.API_KEY}`;
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${CONFIG.SPREADSHEET_ID}/values/Requerimientos!A1:Z300?key=${CONFIG.API_KEY}`;
   const res = await fetch(url);
   // La pestaña "Requerimientos" del espejo aparece cuando se guarda el primer
   // requerimiento desde el Panel; antes de eso es normal que no exista.
@@ -61,6 +61,7 @@ function rowsToSolicitudes(values) {
     observaciones: findCol(headers, "observacion", "busca"),
     ultimoContacto: findCol(headers, "contacto"),
     estado: findCol(headers, "estado"), // opcional — puede no existir todavía
+    servicio: findCol(headers, "servicio"), // opcional: Compra o Alquiler (vacío = Compra)
     // "Cliente" y "Teléfono" existen en el Sheet pero deliberadamente NO se
     // leen aquí: nunca deben mostrarse en la página.
   };
@@ -78,6 +79,7 @@ function rowsToSolicitudes(values) {
       observaciones: (row[col.observaciones] || "").trim(),
       fechaContacto: parseFechaCorta(row[col.ultimoContacto]),
       estado: col.estado > -1 ? (row[col.estado] || "").trim() : "",
+      servicio: col.servicio > -1 && /alquil|arrien/i.test(row[col.servicio] || "") ? "Alquiler" : "Compra",
     }))
     // Si algún día agregas una columna "Estado", esto oculta las "Cerrada".
     // Mientras no exista esa columna, se muestran todas.
@@ -95,7 +97,7 @@ function cardHtml(s, i) {
 
   return `
     <article class="solicitud-card">
-      <span class="solicitud-tag">Busco para Compra</span>
+      <span class="solicitud-tag${s.servicio === "Alquiler" ? " arriendo" : ""}">Busco para ${s.servicio}</span>
       <h3 class="solicitud-titulo">${escapeHtml(s.tipo)}</h3>
       ${s.presupuesto ? `<p class="solicitud-precio">Presupuesto: $${s.presupuesto}M</p>` : ""}
       ${detalleZona ? `<p class="solicitud-detalle"><strong>Zona:</strong> ${escapeHtml(detalleZona)}</p>` : ""}
@@ -110,29 +112,25 @@ function cardHtml(s, i) {
   `;
 }
 
-function emojiFormaPago(formaPago) {
-  const f = (formaPago || "").toLowerCase();
-  if (f.includes("credito") || f.includes("crédito")) return "💳";
-  if (f.includes("contado")) return "💵";
-  return "";
-}
-
 function whatsappTextFor(s) {
-  const lineas = [
-    `Busco 🔍${s.tipo.toUpperCase()} para COMPRA:`,
-    "",
-    `•⁠ Sector: ${s.barrios || s.zona || "Cualquiera"}`,
-  ];
-  if (s.formaPago) lineas.push(`•⁠ ${s.formaPago}${s.entidad ? " " + s.entidad : ""} ${emojiFormaPago(s.formaPago)}`.trim());
-  if (s.observaciones) lineas.push(`•⁠ ${s.observaciones}`);
-  lineas.push("");
-  if (s.presupuesto) lineas.push(`Precio: $${s.presupuesto} millones.`);
-  lineas.push("");
-  lineas.push("Ver más solicitudes");
-  lineas.push(`👉 ${String(CONFIG.BASE_URL || "").replace(/\/?$/, "/")}solicitudes/`);
+  const alquiler = s.servicio === "Alquiler";
+  const lineas = [`🔍 *BUSCO ${String(s.tipo || "Inmueble").toUpperCase()} PARA ${alquiler ? "ALQUILER" : "COMPRA"}*`, ""];
+
+  const datos = [];
+  const sector = s.barrios || s.zona;
+  if (sector) datos.push(`📍 *Sector:* ${sector}`);
+  if (s.presupuesto) datos.push(`💰 *Presupuesto:* $${s.presupuesto} millones${alquiler ? " mensuales" : ""}`);
+  const pago = [s.formaPago, s.entidad].filter(Boolean).join(" · ");
+  if (pago) datos.push(`💳 *Forma de pago:* ${pago}`);
+  if (datos.length) lineas.push(...datos, "");
+
+  const obs = String(s.observaciones || "").replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  if (obs) lineas.push("📝 *Observaciones:*", obs, "");
+
+  lineas.push("👉 *Más solicitudes:*");
+  lineas.push(`${String(CONFIG.BASE_URL || "").replace(/\/?$/, "/")}solicitudes/`);
   return lineas.join("\n");
 }
-
 function mensajeTengoInmueble(s) {
   return `Hola, tengo un inmueble que podría servir para esta solicitud: ${s.tipo} en ${s.barrios || s.zona}, presupuesto ~$${s.presupuesto}M.`;
 }
