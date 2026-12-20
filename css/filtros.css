@@ -97,3 +97,8 @@
   .fl-pie { display: block; padding: 12px 22px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--card); border-radius: 0; }
   .fl-aplicar { width: 100%; border: 0; border-radius: 999px; background: var(--forest); color: #fff; font: inherit; font-weight: 700; font-size: 15px; letter-spacing: .03em; padding: 15px; cursor: pointer; }
 }
+
+/* El texto de apoyo del encabezado se oculta en celular (solo página del catálogo). */
+@media (max-width: 899px) {
+  .topbar-subtitle.solo-escritorio { display: none; }
+}
